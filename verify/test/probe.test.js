@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { interpretProbe, isAdequatelySandboxed } from "../probe.js";
 
 const goodRaw = {
-  userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+  userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0.6367.91 Safari/537.36",
   webdriver: undefined,
   pluginsLength: 3,
   languages: ["en-US", "en"],
@@ -23,6 +23,20 @@ test("HeadlessChrome in UA → webdriver-relevant UA check fails", () => {
   const rows = interpretProbe({ ...goodRaw, userAgent: goodRaw.userAgent.replace("Chrome/", "HeadlessChrome/") });
   const uaRow = rows.find((r) => r.id === "userAgent");
   assert.equal(uaRow.status, "fail");
+});
+
+test("reduced UA version (Chrome/<major>.0.0.0) → fail (#134)", () => {
+  const rows = interpretProbe({ ...goodRaw, userAgent: goodRaw.userAgent.replace("124.0.6367.91", "158.0.0.0") });
+  const row = rows.find((r) => r.id === "userAgentFullVersion");
+  assert.equal(row.status, "fail");
+  assert.equal(row.required, true);
+});
+
+test("full UA version → pass, Chromium token too", () => {
+  for (const ua of [goodRaw.userAgent, "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 Chromium/158.0.8127.36 Safari/537.36"]) {
+    const row = interpretProbe({ ...goodRaw, userAgent: ua }).find((r) => r.id === "userAgentFullVersion");
+    assert.equal(row.status, "pass", ua);
+  }
 });
 
 test("navigator.webdriver === true → fail", () => {
