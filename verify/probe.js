@@ -38,6 +38,18 @@ export function interpretProbe(raw) {
     value: raw.userAgent,
   });
 
+  // #134: the reduced "Chrome/<major>.0.0.0" form is what WAF blocklists key
+  // on; entrypoint.sh turns reduction off so the UA carries the real version.
+  const ver = typeof raw.userAgent === "string" && raw.userAgent.match(/Chrom(?:e|ium)\/(\d+)\.(\d+)\.(\d+)\.(\d+)/);
+  const fullOk = !!ver && !(ver[2] === "0" && ver[3] === "0" && ver[4] === "0");
+  rows.push({
+    id: "userAgentFullVersion",
+    label: "User-Agent carries the full Chrome version, not the reduced <major>.0.0.0",
+    status: fullOk ? "pass" : "fail",
+    required: true,
+    value: ver ? ver[0] : null,
+  });
+
   const wdOk = raw.webdriver === undefined || raw.webdriver === false;
   rows.push({
     id: "webdriver",

@@ -151,6 +151,15 @@ esac
 # an absent origin unless the allow-list is `*` — narrowing this to the
 # gateway's origin breaks every tool call. It is not the isolation boundary
 # anyway: a deliberate peer just omits Origin. Isolation is the network's job.
+#
+# ReduceUserAgentMinorVersion is disabled so the User-Agent carries Chrome's
+# real full version (Chrome/158.0.8127.36) instead of the reduced
+# Chrome/158.0.0.0 (#134). WAF blocklists key on the reduced Linux string: in
+# 2026-12 archives.ardeche.fr 403'd exactly "X11; Linux x86_64 ... Chrome/158.0.0.0"
+# and ".../159.0.0.0" while passing every full version. The full version is
+# still the truth and matches the sec-ch-ua client hints, so nothing is spoofed
+# and nothing needs bumping when Chrome updates. verify/probe.js fails if the
+# reduced form comes back (e.g. Chrome drops the feature).
 # shellcheck disable=SC2086
 exec google-chrome \
   --remote-debugging-port="$CHROME_LOOPBACK_PORT" \
@@ -161,6 +170,7 @@ exec google-chrome \
   --disable-dev-shm-usage \
   $SANDBOX_ARGS \
   --disable-blink-features=AutomationControlled \
+  --disable-features=ReduceUserAgentMinorVersion \
   --window-size="$WINDOW_SIZE" \
   $EXTRA_CHROME_ARGS \
   about:blank

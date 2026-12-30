@@ -436,7 +436,7 @@ Environment variables read by `entrypoint.sh` (the fleet sets these when it prov
 | `ENABLE_VNC` | `0` | `1` to start x11vnc + noVNC on `VNC_PORT`. The fleet sets this automatically. |
 | `VNC_PORT` | `6080` | noVNC/websockify port inside the container. |
 | `CHIKIN_SANDBOX` | `auto` | Renderer-sandbox policy `auto`\|`on`\|`off` (H1). The fleet passes this down from the gateway; the entrypoint probes the host's unprivileged-userns support and drops (or keeps) `--no-sandbox` accordingly. See [Renderer sandbox](#renderer-sandbox-h1). |
-| `EXTRA_CHROME_ARGS` | *(empty)* | Appended to Chrome's argv. |
+| `EXTRA_CHROME_ARGS` | *(empty)* | Appended to Chrome's argv. Chrome keeps only the last `--disable-features`, so one here replaces chikin's: include `ReduceUserAgentMinorVersion` in it (#134). |
 
 ### Why the port shuffle
 
